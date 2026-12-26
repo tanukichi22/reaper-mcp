@@ -1,6 +1,6 @@
 # reaper-mcp
 
-AI に日本語で頼んで REAPER を操作できる MCP サーバです。Claude Code、Cursor、Codex などから使えます。
+AI に頼んで REAPER を操作できる MCP サーバです。Claude Code、Cursor、Codex などから使えます。
 
 > 「ドラムをまとめてバスに送って、コンプを挿して -3dB にして」
 
