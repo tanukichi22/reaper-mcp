@@ -153,6 +153,10 @@ def _build_zip(repo: tuple[str, str] | None, out_dir: Path) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # 英語版 Windows（GitHub Actions など）の既定の文字コードでは日本語を表示できない。
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="reaper-mcp の配布 ZIP を決定的に作る。")
     parser.add_argument(
         "--repo",

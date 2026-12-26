@@ -177,6 +177,7 @@ def test_cli_unconfigured(tmp_path):
 
 
 def test_real_package_is_updatable(tmp_path):
+    import os
     import subprocess
     import re
     import sys
@@ -184,7 +185,8 @@ def test_real_package_is_updatable(tmp_path):
 
     repo = "demo/test"
     subprocess.run([sys.executable, str(REPO / "scripts/build_release.py"),
-                    "--out", str(tmp_path), "--repo", repo], check=True)
+                    "--out", str(tmp_path), "--repo", repo], check=True,
+                   env={**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"})
     version = tomllib.loads((REPO / "pyproject.toml").read_text("utf-8"))["project"]["version"]
     files = upd._stage(tmp_path / upd.ASSET_NAME, tmp_path / "stage",
                        {"repository": repo, "latest_version": version})
