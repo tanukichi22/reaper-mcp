@@ -1,0 +1,55 @@
+[project]
+name = "reaper-mcp"
+version = "0.1.0"
+description = "REAPER DAW を操作する MCP サーバ"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=2.0.0",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+# スペクトル・BPM・キー。ラウドネスとトゥルーピークは REAPER が測るので、これが無くても出る。
+# pyloudnorm / librosa は採らない（scipy・numba を連れてくる）
+analysis = [
+    "numpy>=2.0",
+    "soundfile>=0.12",   # libsndfile 同梱。wav / flac / ogg / mp3 を読む（m4a は読めない）
+]
+# 採譜。入れ方は docs/MANUAL-INSTALL.md のとおり
+# ``uv pip install -e ".[transcribe]" --torch-backend=auto`` だけ。
+# ``uv sync --extra transcribe`` / ``uv run --extra transcribe`` は PyPI の CPU 版 torch に置き換わる。
+transcribe = [
+    "reaper-mcp[analysis]",
+    "torch>=2.3",
+    "audio-separator[gpu]>=0.47",
+    "audioread",          # audio-separator が import するが依存に書いていない
+    "beat-this>=1.1",
+    "librosa>=1.0",       # BTC の CQT とベースの pYIN
+]
+dev = [
+    "pytest>=8.0",
+    "lupa>=2.0",         # REAPER なしで bridge.lua を実行して検証する
+    "hypothesis>=6.0",   # write_midi -> read_midi の往復。ここだけで使う
+]
+
+[project.scripts]
+reaper-mcp = "reaper_mcp.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reaper_mcp"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"bridge/reaper_mcp_bridge.lua" = "reaper_mcp/bridge/reaper_mcp_bridge.lua"
+"src/reaper_mcp/transcribe/third_party/btc/LICENSE" = "reaper_mcp/transcribe/third_party/btc/LICENSE"
+"src/reaper_mcp/transcribe/third_party/rmvpe/LICENSE" = "reaper_mcp/transcribe/third_party/rmvpe/LICENSE"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# 実機（REAPER + ブリッジ）が要る検証は pytest には置かない。
+# pytest は fake REAPER の上だけで完結させ、どこでも無条件に緑になる状態を保つ。

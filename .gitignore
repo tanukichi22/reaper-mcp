@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# ローカル導入（scripts/install.ps1 が生成する。フォルダ配下に収める）
+.runtime/
+cache/
+.reaper-mcp-local
+
+# MCP クライアントの登録（venv の絶対パスが PC ごとに違う）
+.mcp.json
+
+# テスト
+.pytest_cache/
+.hypothesis/
+
+# エディタ / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+/AI_CONNECT.txt
+/AI_CONNECT.txt.*.bak
